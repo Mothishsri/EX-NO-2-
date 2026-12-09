@@ -35,9 +35,122 @@ STEP-5: Display the obtained cipher text.
 
 
 Program:
+***
+#include <stdio.h> #include <string.h> #include <ctype.h>
+
+char keyMatrix[5][5];
+
+void generateMatrix(char key[]) { int used[26] = {0}; int i, j, k = 0;
+
+used['J' - 'A'] = 1;
+
+for(i = 0; key[i] != '\0'; i++)
+{
+    char ch = toupper(key[i]);
+
+    if(ch == 'J')
+        ch = 'I';
+
+    if(ch >= 'A' && ch <= 'Z' && !used[ch - 'A'])
+    {
+        keyMatrix[k / 5][k % 5] = ch;
+        used[ch - 'A'] = 1;
+        k++;
+    }
+}
+
+for(i = 0; i < 26; i++)
+{
+    if(!used[i])
+    {
+        keyMatrix[k / 5][k % 5] = 'A' + i;
+        k++;
+    }
+}
+}
+
+void findPosition(char ch, int *row, int *col) { int i, j;
+
+if(ch == 'J')
+    ch = 'I';
+
+for(i = 0; i < 5; i++)
+    for(j = 0; j < 5; j++)
+        if(keyMatrix[i][j] == ch)
+        {
+            *row = i;
+            *col = j;
+            return;
+        }
+}
+
+int main() { char text[100], key[100], result[200]; int i, r1, c1, r2, c2, k = 0;
+
+printf("Enter Plain Text: ");
+scanf("%99s", text);
+
+printf("Enter Keyword: ");
+scanf("%99s", key);
+
+generateMatrix(key);
+
+printf("\nKey Matrix:\n");
+
+for(i = 0; i < 5; i++)
+{
+    for(int j = 0; j < 5; j++)
+        printf("%c ", keyMatrix[i][j]);
+
+    printf("\n");
+}
+
+for(i = 0; text[i] != '\0'; i++)
+    text[i] = toupper(text[i]) == 'J' ? 'I' : toupper(text[i]);
+
+for(i = 0; text[i] != '\0'; i += 2)
+{
+    char a = text[i];
+    char b = text[i + 1];
+
+    if(b == '\0' || a == b)
+    {
+        b = 'X';
+        if(a == 'X')
+            b = 'Q';
+
+        i--;
+    }
+
+    findPosition(a, &r1, &c1);
+    findPosition(b, &r2, &c2);
+
+    if(r1 == r2)
+    {
+        result[k++] = keyMatrix[r1][(c1 + 1) % 5];
+        result[k++] = keyMatrix[r2][(c2 + 1) % 5];
+    }
+    else if(c1 == c2)
+    {
+        result[k++] = keyMatrix[(r1 + 1) % 5][c1];
+        result[k++] = keyMatrix[(r2 + 1) % 5][c2];
+    }
+    else
+    {
+        result[k++] = keyMatrix[r1][c2];
+        result[k++] = keyMatrix[r2][c1];
+    }
+}
+
+result[k] = '\0';
+
+printf("\nCipher Text: %s\n", result);
+
+return 0;
+}
+***
 
 
 
 
+Output:<img width="1055" height="546" alt="Screenshot 2026-12-08 235422" src="https://github.com/user-attachments/assets/fb121f68-81ac-462b-a748-a66c2c1d3405" />
 
-Output:
